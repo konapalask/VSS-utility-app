@@ -1,0 +1,63 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  RESIDENT
+  COMMITTEE
+  SECURITY
+  MAINTENANCE
+  ADMIN
+}
+
+model User {
+  id            String      @id @default(uuid())
+  firebaseUid   String      @unique
+  email         String      @unique
+  phone         String?     @unique
+  name          String
+  role          Role        @default(RESIDENT)
+  societyId     String
+  flatNumber    String?
+  society       Society     @relation(fields: [societyId], references: [id])
+  complaints    Complaint[]
+  visitors      Visitor[]
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+}
+
+model Society {
+  id            String    @id @default(uuid())
+  name          String
+  address       String
+  users         User[]
+  createdAt     DateTime  @default(now())
+}
+
+model Complaint {
+  id            String    @id @default(uuid())
+  title         String
+  description   String
+  status        String    @default("OPEN") // OPEN, IN_PROGRESS, RESOLVED
+  userId        String
+  user          User      @relation(fields: [userId], references: [id])
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}
+
+model Visitor {
+  id            String    @id @default(uuid())
+  name          String
+  phone         String
+  purpose       String
+  expectedTime  DateTime
+  status        String    @default("PENDING") // PENDING, APPROVED, REJECTED, ENTERED, EXITED
+  hostId        String
+  host          User      @relation(fields: [hostId], references: [id])
+  createdAt     DateTime  @default(now())
+}
